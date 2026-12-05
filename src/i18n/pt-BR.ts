@@ -57,11 +57,24 @@ export const ptBR: Messages = {
 
   'settings.title': 'Configurações',
   'settings.subtitle': 'Renomeie o app, escolha um novo ícone e gerencie os iniciadores.',
+  'settings.nav.address': 'Endereço',
   'settings.nav.appearance': 'Aparência',
   'settings.nav.profiles': 'Iniciadores',
   'settings.nav.hooks': 'Scripts de pré-inicialização',
   'settings.nav.window': 'Janelas',
   'settings.nav.about': 'Sobre',
+  'settings.address.heading': 'Endereço',
+  'settings.address.description':
+    'Onde o iniciador abre. Altere aqui sem mexer no script, no ícone ou nos tempos limite.',
+  'settings.address.launcher': 'Iniciador',
+  'settings.address.url': 'Endereço a abrir',
+  'settings.address.urlHint':
+    'Deve começar com http://, https:// ou file://. Vale na próxima vez que uma janela abrir.',
+  'settings.address.save': 'Salvar endereço',
+  'settings.address.open': 'Abrir agora',
+  'settings.address.saved': 'Endereço salvo.',
+  'settings.address.validation.empty': 'Informe um endereço.',
+  'settings.address.validation.url': 'Use um endereço http://, https:// ou file://.',
   'settings.appearance.heading': 'Nome e ícone',
   'settings.appearance.description':
     'O nome e o ícone aparecem no título da janela, na barra de tarefas, na bandeja e no Dock do macOS.',

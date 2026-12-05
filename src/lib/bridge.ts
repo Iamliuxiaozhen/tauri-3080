@@ -51,6 +51,7 @@ export function createTauriBridge(): Bridge {
     createProfile: (input: ProfileInput) => invoke<Profile>('create_profile', { input }),
     updateProfile: (id: string, input: ProfileInput) =>
       invoke<Profile>('update_profile', { id, input }),
+    setProfileUrl: (id: string, url: string) => invoke<Profile>('set_profile_url', { id, url }),
     deleteProfile: (id: string) => invoke<string[]>('delete_profile', { id }),
     pickAppIcon: () => invoke<IconUpdate | null>('pick_app_icon'),
     setAppIcon: (path: string) => invoke<IconUpdate>('set_app_icon', { path }),

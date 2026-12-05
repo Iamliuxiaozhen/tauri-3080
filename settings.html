@@ -56,6 +56,38 @@
           </div>
         </section>
 
+        <section class="settings-section" data-section="address" hidden>
+          <h2 id="address-heading"></h2>
+          <p id="address-description" class="settings-section__lead"></p>
+          <div class="card">
+            <div class="field">
+              <label
+                class="field__label"
+                id="address-launcher-label"
+                for="address-launcher"
+              ></label>
+              <select class="input" id="address-launcher"></select>
+            </div>
+            <div class="field">
+              <label class="field__label" id="address-url-label" for="address-url"></label>
+              <input
+                class="input"
+                id="address-url"
+                type="url"
+                spellcheck="false"
+                autocomplete="off"
+                placeholder="http://127.0.0.1:3080"
+              />
+              <p class="field__hint" id="address-url-hint"></p>
+            </div>
+            <p class="form-error" id="address-error" role="alert" hidden></p>
+            <div class="form-actions">
+              <button id="address-save" class="button button--primary" type="button"></button>
+              <button id="address-open" class="button button--ghost" type="button"></button>
+            </div>
+          </div>
+        </section>
+
         <section class="settings-section" data-section="profiles" hidden>
           <h2 id="profiles-heading"></h2>
           <p id="profiles-description" class="settings-section__lead"></p>

@@ -1,7 +1,7 @@
 /**
  * The settings window.
  *
- * One window, five sections, and a single source of truth: the backend. Every
+ * One window, six sections, and a single source of truth: the backend. Every
  * save goes through an IPC command and the returned snapshot is re-rendered, so
  * the settings window can never drift from `config.toml`.
  */
@@ -25,11 +25,12 @@ import {
 } from '../i18n';
 import { createTauriBridge } from '../lib/bridge';
 
-type Section = 'appearance' | 'profiles' | 'hooks' | 'window' | 'about';
+type Section = 'address' | 'appearance' | 'profiles' | 'hooks' | 'window' | 'about';
 
-const SECTIONS: Section[] = ['appearance', 'profiles', 'hooks', 'window', 'about'];
+const SECTIONS: Section[] = ['address', 'appearance', 'profiles', 'hooks', 'window', 'about'];
 
 const SECTION_LABELS: Record<Section, Parameters<typeof t>[0]> = {
+  address: 'settings.nav.address',
   appearance: 'settings.nav.appearance',
   profiles: 'settings.nav.profiles',
   hooks: 'settings.nav.hooks',
@@ -55,6 +56,8 @@ export interface SettingsState {
   active: Section;
   editing: Profile | null;
   hooksProfile: string;
+  /** Launcher shown in the address box. */
+  addressProfile: string;
   saving: boolean;
 }
 
@@ -102,6 +105,14 @@ function renderBrand(state: SettingsState): void {
 }
 
 function renderStaticLabels(): void {
+  setText(el('address-heading'), t('settings.address.heading'));
+  setText(el('address-description'), t('settings.address.description'));
+  setText(el('address-launcher-label'), t('settings.address.launcher'));
+  setText(el('address-url-label'), t('settings.address.url'));
+  setText(el('address-url-hint'), t('settings.address.urlHint'));
+  setText(el('address-save'), t('settings.address.save'));
+  setText(el('address-open'), t('settings.address.open'));
+
   setText(el('appearance-heading'), t('settings.appearance.heading'));
   setText(el('appearance-description'), t('settings.appearance.description'));
   setText(el('display-name-label'), t('settings.appearance.displayName'));
@@ -174,6 +185,35 @@ function renderStaticLabels(): void {
 /** Name of the default hook script for this platform. */
 function scriptName(): string {
   return navigator.userAgent.includes('Windows') ? 'pre-launch.ps1' : 'pre-launch.sh';
+}
+
+function renderAddress(state: SettingsState): void {
+  const select = el<HTMLSelectElement>('address-launcher');
+  select.replaceChildren();
+  for (const profile of state.data.profiles) {
+    const option = document.createElement('option');
+    option.value = profile.id;
+    option.textContent = profile.name;
+    select.append(option);
+  }
+
+  if (!state.data.profiles.some((profile) => profile.id === state.addressProfile)) {
+    state.addressProfile = existingProfileId(
+      state.data.profiles,
+      state.data.settings.default_profile,
+    );
+  }
+  select.value = state.addressProfile;
+
+  const profile = state.data.profiles.find((candidate) => candidate.id === state.addressProfile);
+  el<HTMLInputElement>('address-url').value = profile?.url ?? '';
+  showFieldError('address-error', null);
+}
+
+/** The selected profile id, or the first profile when it disappeared. */
+function existingProfileId(profiles: readonly Profile[], preferred: string): string {
+  if (profiles.some((profile) => profile.id === preferred)) return preferred;
+  return profiles[0]?.id ?? '';
 }
 
 function renderAppearance(state: SettingsState): void {
@@ -363,6 +403,7 @@ export function render(state: SettingsState): void {
   renderStaticLabels();
   renderSections(state);
   renderBrand(state);
+  renderAddress(state);
   renderAppearance(state);
   renderProfiles(state);
   renderHooks(state);
@@ -377,6 +418,21 @@ export function readSeconds(input: HTMLInputElement, fallback: number): number {
   return value;
 }
 
+/** Absolute `http(s)` or `file://` URL, mirroring `config::validate_url`. */
+const URL_PATTERN = /^(https?:\/\/[^\s/?#]+|file:\/\/)/;
+
+/** True when `raw` looks like a URL the backend accepts. */
+export function isValidUrl(raw: string): boolean {
+  return URL_PATTERN.test(raw.trim().toLowerCase());
+}
+
+/** Validates the address box, returning an error key or `null`. */
+export function validateAddressForm(url: string): string | null {
+  if (url.trim().length === 0) return 'settings.address.validation.empty';
+  if (!isValidUrl(url)) return 'settings.address.validation.url';
+  return null;
+}
+
 /** Validates the profile form, returning an error key or `null`. */
 export function validateProfileForm(form: {
   name: string;
@@ -385,8 +441,7 @@ export function validateProfileForm(form: {
   wait: string;
 }): string | null {
   if (form.name.trim().length === 0) return 'settings.profiles.validation.name';
-  const url = form.url.trim().toLowerCase();
-  if (!/^(https?:\/\/[^\s/?#]+|file:\/\/)/.test(url)) return 'settings.profiles.validation.url';
+  if (!isValidUrl(form.url)) return 'settings.profiles.validation.url';
   const timeout = Number(form.timeout);
   const wait = Number(form.wait);
   if (!Number.isInteger(timeout) || timeout < 1 || timeout > 600) {
@@ -418,7 +473,12 @@ function profileInput(state: SettingsState): ProfileInput {
 }
 
 function showFormError(message: string | null): void {
-  const node = el('profile-form-error');
+  showFieldError('profile-form-error', message);
+}
+
+/** Shows or hides the error paragraph of one form. */
+function showFieldError(id: string, message: string | null): void {
+  const node = el(id);
   if (!message) {
     show(node, false);
     return;
@@ -436,9 +496,13 @@ export async function bootSettings(api: Bridge = bridge()): Promise<void> {
     const data = await api.bootstrap();
     state = {
       data,
-      active: state?.active ?? 'appearance',
+      active: state?.active ?? 'address',
       editing: state?.editing ?? null,
       hooksProfile: state?.hooksProfile ?? data.settings.default_profile,
+      addressProfile: existingProfileId(
+        data.profiles,
+        state?.addressProfile ?? data.settings.default_profile,
+      ),
       saving: false,
     };
     setLocale(normalizeLocale(data.settings.locale) as Locale);
@@ -487,6 +551,47 @@ export async function bootSettings(api: Bridge = bridge()): Promise<void> {
   try {
     await refresh();
     setBusy(el('app'), false);
+
+    // Address ---------------------------------------------------------------
+    el<HTMLSelectElement>('address-launcher').addEventListener('change', () => {
+      state.addressProfile = el<HTMLSelectElement>('address-launcher').value;
+      renderAddress(state);
+    });
+
+    const saveAddress = async (): Promise<void> => {
+      const url = el<HTMLInputElement>('address-url').value;
+      const error = validateAddressForm(url);
+      if (error) {
+        showFieldError('address-error', t(error as never));
+        el<HTMLInputElement>('address-url').classList.add('input--invalid');
+        return;
+      }
+      showFieldError('address-error', null);
+      el<HTMLInputElement>('address-url').classList.remove('input--invalid');
+      if (!state.addressProfile) return;
+      try {
+        await api.setProfileUrl(state.addressProfile, url.trim());
+        await refresh();
+        toast(t('settings.address.saved'));
+      } catch (err) {
+        showFieldError('address-error', errorMessage(err));
+      }
+    };
+
+    on(el('address-save'), 'click', () => {
+      void saveAddress();
+    });
+    el('address-url').addEventListener('keydown', (event) => {
+      const keyboard = event as KeyboardEvent;
+      if (keyboard.key === 'Enter') {
+        keyboard.preventDefault();
+        void saveAddress();
+      }
+    });
+    on(el('address-open'), 'click', () => {
+      if (!state.addressProfile) return;
+      void api.openWindow(state.addressProfile);
+    });
 
     // Appearance ------------------------------------------------------------
     el('display-name').addEventListener('change', () => {

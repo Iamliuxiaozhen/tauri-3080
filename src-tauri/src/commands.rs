@@ -249,6 +249,42 @@ pub fn update_profile(
     Ok(profile)
 }
 
+/// Updates only the URL of one profile.
+///
+/// The settings window uses it for the "address" box: changing where a launcher
+/// points must not touch its hook, its icon or its timeouts, so this command
+/// exists instead of forcing the UI to send a full [`ProfileInput`].
+#[tauri::command]
+pub fn set_profile_url(
+    window: WebviewWindow,
+    state: State<'_, AppState>,
+    id: String,
+    url: String,
+) -> Result<Profile, Error> {
+    let mut config = state.snapshot();
+    apply_profile_url(&mut config, &id, &url)?;
+    let repairs = state.update(config)?;
+
+    // Read the profile back after the update: `AppState::update` normalises the
+    // snapshot, and this is what was actually persisted.
+    let updated = state.profile(&id)?;
+    let app = window.app_handle().clone();
+    broadcast(&app, &repairs);
+    Ok(updated)
+}
+
+/// Replaces one profile's URL after validating it.
+fn apply_profile_url(config: &mut AppConfig, id: &str, url: &str) -> Result<(), Error> {
+    let trimmed = url.trim();
+    config::validate_url(trimmed)?;
+    let profile = config
+        .profiles
+        .get_mut(id)
+        .ok_or_else(|| Error::UnknownProfile(id.to_owned()))?;
+    profile.url = trimmed.to_owned();
+    Ok(())
+}
+
 /// Deletes a profile and its script directory.
 #[tauri::command]
 pub fn delete_profile(
@@ -709,6 +745,41 @@ mod tests {
         assert_eq!(profile.timeout_secs, 90);
         assert_eq!(profile.wait_timeout_secs, config::DEFAULT_WAIT_TIMEOUT_SECS);
         assert!(profile.kill_previous);
+    }
+
+    #[test]
+    fn updates_only_the_url_of_a_profile() {
+        let mut config = AppConfig::initial();
+        config.profiles.insert(
+            "docs".to_owned(),
+            Profile {
+                id: "docs".to_owned(),
+                name: "Docs".to_owned(),
+                url: "http://127.0.0.1:4000".to_owned(),
+                prelaunch: PrelaunchMode::WaitForPort,
+                timeout_secs: 45,
+                ..Profile::default()
+            },
+        );
+
+        apply_profile_url(&mut config, "docs", "  https://example.com/chat  ").unwrap();
+        let profile = &config.profiles["docs"];
+        assert_eq!(profile.url, "https://example.com/chat");
+        assert_eq!(profile.name, "Docs", "the name is untouched");
+        assert_eq!(profile.prelaunch, PrelaunchMode::WaitForPort);
+        assert_eq!(profile.timeout_secs, 45);
+    }
+
+    #[test]
+    fn rejects_an_invalid_or_unknown_profile_url() {
+        let mut config = AppConfig::initial();
+        assert!(apply_profile_url(&mut config, "default", "ftp://example.com").is_err());
+        assert!(apply_profile_url(&mut config, "default", "").is_err());
+        assert!(apply_profile_url(&mut config, "ghost", "http://127.0.0.1:3080").is_err());
+        assert_eq!(
+            config.profiles["default"].url, "http://127.0.0.1:3080",
+            "a rejected URL leaves the profile alone"
+        );
     }
 
     #[test]

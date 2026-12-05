@@ -69,6 +69,7 @@ pub fn run() {
             commands::save_settings,
             commands::create_profile,
             commands::update_profile,
+            commands::set_profile_url,
             commands::delete_profile,
             commands::set_app_icon,
             commands::reset_app_icon,

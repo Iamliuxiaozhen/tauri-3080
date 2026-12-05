@@ -191,6 +191,11 @@ export function createMockBridge(kind: WindowKind = 'main'): Bridge {
       emitChanged();
       return profiles.find((profile) => profile.id === id) as Profile;
     },
+    setProfileUrl: async (id: string, url: string) => {
+      profiles = profiles.map((profile) => (profile.id === id ? { ...profile, url } : profile));
+      emitChanged();
+      return profiles.find((profile) => profile.id === id) as Profile;
+    },
     deleteProfile: async (id: string) => {
       profiles = profiles.filter((profile) => profile.id !== id);
       emitChanged();

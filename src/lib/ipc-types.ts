@@ -125,6 +125,7 @@ export interface Bridge {
   saveSettings(input: SettingsInput): Promise<string[]>;
   createProfile(input: ProfileInput): Promise<Profile>;
   updateProfile(id: string, input: ProfileInput): Promise<Profile>;
+  setProfileUrl(id: string, url: string): Promise<Profile>;
   deleteProfile(id: string): Promise<string[]>;
   pickAppIcon(): Promise<IconUpdate | null>;
   setAppIcon(path: string): Promise<IconUpdate>;

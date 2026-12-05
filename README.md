@@ -41,8 +41,9 @@ page loads.
 - **Multiple windows, one process.** Every window is independent: its own
   profile, its own hook run. Launching the app again focuses the existing
   instance instead of starting a second one.
-- **Make it yours.** Rename the application and replace its icon from the
-  settings page — window title, taskbar, tray and dock all follow.
+- **Make it yours.** Rename the application, replace its icon and change the
+  address it opens from the settings page — window title, taskbar, tray and dock
+  all follow.
 - **Hand-editable configuration.** Everything lives in one commented
   `config.toml`; the UI never destroys your comments.
 - **Four languages.** English, Simplified Chinese, Traditional Chinese and
@@ -53,6 +54,7 @@ page loads.
 |                     |                                                                                                                       |
 | ------------------- | --------------------------------------------------------------------------------------------------------------------- |
 | **Profiles**        | Any number of launchers, each with a URL, a name and a hook.                                                          |
+| **Address**         | The settings page edits a launcher's URL directly — no need to open the whole launcher form.                          |
 | **Pre-launch hook** | `sh` on Unix, PowerShell/cmd on Windows. Streamed output, hard timeout, optional wait-for-port.                       |
 | **Multi-window**    | Open as many launcher windows as you like; new windows inherit the profile you pick.                                  |
 | **Rename + icon**   | Application name and PNG/JPEG/WebP/GIF/ICO icon, applied to windows, tray and dock.                                   |
@@ -184,7 +186,7 @@ progress screen and offers to open the URL anyway.
 ```text
 src/                    # web frontend (Vite + TypeScript, no framework)
 ├── launcher/           # progress screen → navigates to the profile URL
-├── settings/           # appearance, profiles, hooks, windows, about
+├── settings/           # address, appearance, profiles, hooks, windows, about
 ├── i18n/               # en / zh-CN / zh-TW / pt-BR catalogues
 ├── lib/                # IPC bridge, launch state machine, DOM helpers
 └── dev/                # mock bridge for `npm run dev` (not shipped)

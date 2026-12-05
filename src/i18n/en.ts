@@ -65,11 +65,24 @@ export const en = {
 
   'settings.title': 'Settings',
   'settings.subtitle': 'Rename the app, pick a new icon, and manage launchers.',
+  'settings.nav.address': 'Address',
   'settings.nav.appearance': 'Appearance',
   'settings.nav.profiles': 'Launchers',
   'settings.nav.hooks': 'Pre-launch hooks',
   'settings.nav.window': 'Windows',
   'settings.nav.about': 'About',
+  'settings.address.heading': 'Address',
+  'settings.address.description':
+    'Where the launcher opens. Change it here without touching the hook, the icon or the timeouts.',
+  'settings.address.launcher': 'Launcher',
+  'settings.address.url': 'Address to open',
+  'settings.address.urlHint':
+    'Must start with http://, https:// or file://. Applies the next time a window opens.',
+  'settings.address.save': 'Save address',
+  'settings.address.open': 'Open now',
+  'settings.address.saved': 'Address saved.',
+  'settings.address.validation.empty': 'Enter an address.',
+  'settings.address.validation.url': 'Use an http://, https:// or file:// address.',
   'settings.appearance.heading': 'Name & icon',
   'settings.appearance.description':
     'The name and icon are used by the window title, the taskbar, the tray and the macOS dock.',

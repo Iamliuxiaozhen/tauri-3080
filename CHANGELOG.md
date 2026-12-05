@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- The settings page has an **Address** section: pick a launcher, edit the URL it
+  opens and save it, without touching its hook, icon or timeouts. Backed by the
+  new `set_profile_url` command, which validates the URL exactly like the
+  launcher form does.
+
 ## [0.1.0] - 2026-11-23
 
 ### Added
